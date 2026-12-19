@@ -395,8 +395,8 @@ Simulation plays back in the 3D view with a replay button.
 Cut first if time runs short: calibration's later passes, then solver
 refinement, then the clickable activity list (keep undo/redo buttons).
 
-The repo's current Python setup (MuJoCo, pytest) is not used by this build
-**(call)**; the browser app goes in a new `web/` folder.
+The browser app lives in the `web/` folder. The earlier Python and MuJoCo
+setup has been removed.
 
 ## 12. Decisions
 
