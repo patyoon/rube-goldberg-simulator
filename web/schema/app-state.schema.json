@@ -1,0 +1,1672 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "history": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "initial",
+                  "move",
+                  "rotate",
+                  "set_params",
+                  "freeze",
+                  "unfreeze",
+                  "apply_proposal",
+                  "apply_calibration",
+                  "import"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "description": "human-readable, e.g. \"Moved box_a 5 cm right\""
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "solver",
+                  "calibration"
+                ]
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "effects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "elementId": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                    },
+                    "change": {
+                      "type": "string",
+                      "enum": [
+                        "moved",
+                        "carried",
+                        "dropped",
+                        "params",
+                        "frozen",
+                        "unfrozen"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "elementId",
+                    "change"
+                  ]
+                }
+              },
+              "snapshot": {
+                "type": "object",
+                "properties": {
+                  "scene": {
+                    "type": "object",
+                    "properties": {
+                      "buildArea": {
+                        "type": "object",
+                        "properties": {
+                          "width": {
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 10,
+                            "description": "m along x, 0.1–10"
+                          },
+                          "depth": {
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 10,
+                            "description": "m along y, 0.1–10"
+                          },
+                          "height": {
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 10,
+                            "description": "m along z, 0.1–10"
+                          }
+                        },
+                        "required": [
+                          "width",
+                          "depth",
+                          "height"
+                        ]
+                      },
+                      "elements": {
+                        "type": "array",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                },
+                                "frozen": {
+                                  "type": "boolean"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "const": "ball"
+                                },
+                                "rampId": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                },
+                                "diameter": {
+                                  "type": "number",
+                                  "minimum": 0.008,
+                                  "maximum": 0.04,
+                                  "description": "m, 0.008–0.04"
+                                },
+                                "releaseDistance": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "description": "m along the slope from the low end"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "frozen",
+                                "type",
+                                "rampId",
+                                "diameter",
+                                "releaseDistance"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                },
+                                "frozen": {
+                                  "type": "boolean"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "const": "ramp"
+                                },
+                                "placement": {
+                                  "type": "object",
+                                  "properties": {
+                                    "restsOn": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "const": "ground"
+                                        },
+                                        {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                        }
+                                      ],
+                                      "description": "\"ground\" or the id of a box"
+                                    },
+                                    "x": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "y": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "yaw": {
+                                      "type": "number",
+                                      "description": "rad, relative to the support"
+                                    }
+                                  },
+                                  "required": [
+                                    "restsOn",
+                                    "x",
+                                    "y",
+                                    "yaw"
+                                  ]
+                                },
+                                "length": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 1.2,
+                                  "description": "m along the slope, 0.1–1.2"
+                                },
+                                "width": {
+                                  "type": "number",
+                                  "minimum": 0.015,
+                                  "maximum": 0.1,
+                                  "description": "m, 0.015–0.1"
+                                },
+                                "slope": {
+                                  "type": "number",
+                                  "minimum": 0.05235987755982988,
+                                  "maximum": 1.0471975511965976,
+                                  "description": "rad, 0.05235987755982988–1.0471975511965976"
+                                },
+                                "wallHeight": {
+                                  "type": "number",
+                                  "minimum": 0.003,
+                                  "maximum": 0.03,
+                                  "description": "m, 0.003–0.03"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "frozen",
+                                "type",
+                                "placement",
+                                "length",
+                                "width",
+                                "slope",
+                                "wallHeight"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                },
+                                "frozen": {
+                                  "type": "boolean"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "const": "box"
+                                },
+                                "placement": {
+                                  "type": "object",
+                                  "properties": {
+                                    "restsOn": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "const": "ground"
+                                        },
+                                        {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                        }
+                                      ],
+                                      "description": "\"ground\" or the id of a box"
+                                    },
+                                    "x": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "y": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "yaw": {
+                                      "type": "number",
+                                      "description": "rad, relative to the support"
+                                    }
+                                  },
+                                  "required": [
+                                    "restsOn",
+                                    "x",
+                                    "y",
+                                    "yaw"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "array",
+                                  "prefixItems": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0.01,
+                                      "maximum": 0.6,
+                                      "description": "m, 0.01–0.6"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": 0.01,
+                                      "maximum": 0.6,
+                                      "description": "m, 0.01–0.6"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": 0.01,
+                                      "maximum": 0.6,
+                                      "description": "m, 0.01–0.6"
+                                    }
+                                  ],
+                                  "items": false,
+                                  "minItems": 3,
+                                  "maxItems": 3,
+                                  "description": "[x, y, z] in the box's own frame, m"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "frozen",
+                                "type",
+                                "placement",
+                                "size"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                },
+                                "frozen": {
+                                  "type": "boolean"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "const": "domino"
+                                },
+                                "placement": {
+                                  "type": "object",
+                                  "properties": {
+                                    "restsOn": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "const": "ground"
+                                        },
+                                        {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                        }
+                                      ],
+                                      "description": "\"ground\" or the id of a box"
+                                    },
+                                    "x": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "y": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "yaw": {
+                                      "type": "number",
+                                      "description": "rad, relative to the support"
+                                    }
+                                  },
+                                  "required": [
+                                    "restsOn",
+                                    "x",
+                                    "y",
+                                    "yaw"
+                                  ]
+                                },
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 60
+                                },
+                                "height": {
+                                  "type": "number",
+                                  "minimum": 0.03,
+                                  "maximum": 0.1,
+                                  "description": "m, 0.03–0.1"
+                                },
+                                "width": {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 0.05,
+                                  "description": "m, 0.01–0.05"
+                                },
+                                "thickness": {
+                                  "type": "number",
+                                  "minimum": 0.004,
+                                  "maximum": 0.015,
+                                  "description": "m, 0.004–0.015"
+                                },
+                                "spacing": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "description": "m, centre to centre"
+                                },
+                                "mass": {
+                                  "type": "number",
+                                  "minimum": 0.001,
+                                  "maximum": 0.05,
+                                  "description": "kg, each, 0.001–0.05"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "frozen",
+                                "type",
+                                "placement",
+                                "count",
+                                "height",
+                                "width",
+                                "thickness",
+                                "spacing",
+                                "mass"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                },
+                                "frozen": {
+                                  "type": "boolean"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "const": "stick"
+                                },
+                                "placement": {
+                                  "type": "object",
+                                  "properties": {
+                                    "restsOn": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "const": "ground"
+                                        },
+                                        {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                        }
+                                      ],
+                                      "description": "\"ground\" or the id of a box"
+                                    },
+                                    "x": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "y": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "yaw": {
+                                      "type": "number",
+                                      "description": "rad, relative to the support"
+                                    }
+                                  },
+                                  "required": [
+                                    "restsOn",
+                                    "x",
+                                    "y",
+                                    "yaw"
+                                  ]
+                                },
+                                "length": {
+                                  "type": "number",
+                                  "minimum": 0.05,
+                                  "maximum": 0.5,
+                                  "description": "m, 0.05–0.5"
+                                },
+                                "thickness": {
+                                  "type": "number",
+                                  "minimum": 0.005,
+                                  "maximum": 0.04,
+                                  "description": "m, square section, 0.005–0.04"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "frozen",
+                                "type",
+                                "placement",
+                                "length",
+                                "thickness"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                },
+                                "frozen": {
+                                  "type": "boolean"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "const": "seesaw"
+                                },
+                                "placement": {
+                                  "type": "object",
+                                  "properties": {
+                                    "restsOn": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "const": "ground"
+                                        },
+                                        {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                        }
+                                      ],
+                                      "description": "\"ground\" or the id of a box"
+                                    },
+                                    "x": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "y": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "yaw": {
+                                      "type": "number",
+                                      "description": "rad, relative to the support"
+                                    }
+                                  },
+                                  "required": [
+                                    "restsOn",
+                                    "x",
+                                    "y",
+                                    "yaw"
+                                  ]
+                                },
+                                "plankLength": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 0.6,
+                                  "description": "m, 0.1–0.6"
+                                },
+                                "plankWidth": {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 0.1,
+                                  "description": "m, 0.01–0.1"
+                                },
+                                "plankThickness": {
+                                  "type": "number",
+                                  "minimum": 0.002,
+                                  "maximum": 0.02,
+                                  "description": "m, 0.002–0.02"
+                                },
+                                "pivotHeight": {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 0.15,
+                                  "description": "m, hinge axis above the support, 0.01–0.15"
+                                },
+                                "pivotOffset": {
+                                  "type": "number",
+                                  "description": "m from the plank centre, + toward end B"
+                                },
+                                "restEnd": {
+                                  "type": "string",
+                                  "enum": [
+                                    "a_down",
+                                    "b_down"
+                                  ],
+                                  "description": "which end touches down at rest"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "frozen",
+                                "type",
+                                "placement",
+                                "plankLength",
+                                "plankWidth",
+                                "plankThickness",
+                                "pivotHeight",
+                                "pivotOffset",
+                                "restEnd"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                },
+                                "frozen": {
+                                  "type": "boolean"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "const": "bell"
+                                },
+                                "placement": {
+                                  "type": "object",
+                                  "properties": {
+                                    "restsOn": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "const": "ground"
+                                        },
+                                        {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                        }
+                                      ],
+                                      "description": "\"ground\" or the id of a box"
+                                    },
+                                    "x": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "y": {
+                                      "type": "number",
+                                      "description": "m, in the support's frame"
+                                    },
+                                    "yaw": {
+                                      "type": "number",
+                                      "description": "rad, relative to the support"
+                                    }
+                                  },
+                                  "required": [
+                                    "restsOn",
+                                    "x",
+                                    "y",
+                                    "yaw"
+                                  ]
+                                },
+                                "diameter": {
+                                  "type": "number",
+                                  "minimum": 0.03,
+                                  "maximum": 0.12,
+                                  "description": "m, 0.03–0.12"
+                                },
+                                "height": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 0.06,
+                                  "description": "m, 0.02–0.06"
+                                },
+                                "minStrikeSpeed": {
+                                  "type": "number",
+                                  "minimum": 0.05,
+                                  "maximum": 2,
+                                  "description": "m/s approach speed that counts as a strike, 0.05–2"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "frozen",
+                                "type",
+                                "placement",
+                                "diameter",
+                                "height",
+                                "minStrikeSpeed"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "chain": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                        },
+                        "description": "element ids in the order they act: the ball's ramp first, the bell last"
+                      }
+                    },
+                    "required": [
+                      "buildArea",
+                      "elements",
+                      "chain"
+                    ]
+                  },
+                  "physics": {
+                    "type": "object",
+                    "properties": {
+                      "ballRampFriction": {
+                        "type": "number",
+                        "minimum": 0.05,
+                        "maximum": 1,
+                        "description": "friction coefficient, 0.05–1"
+                      },
+                      "ballAngularDamping": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 2,
+                        "description": "1/s, 0–2"
+                      },
+                      "ballStickRestitution": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.9,
+                        "description": "bounce, 0 = dead, 1 = perfect, 0–0.9"
+                      },
+                      "dominoFriction": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 1,
+                        "description": "friction coefficient, 0.1–1"
+                      },
+                      "seesawHingeDamping": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.05,
+                        "description": "N·m·s/rad, 0–0.05"
+                      }
+                    },
+                    "required": [
+                      "ballRampFriction",
+                      "ballAngularDamping",
+                      "ballStickRestitution",
+                      "dominoFriction",
+                      "seesawHingeDamping"
+                    ]
+                  }
+                },
+                "required": [
+                  "scene",
+                  "physics"
+                ]
+              }
+            },
+            "required": [
+              "seq",
+              "kind",
+              "label",
+              "source",
+              "at",
+              "effects",
+              "snapshot"
+            ]
+          }
+        },
+        "cursor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "entries",
+        "cursor"
+      ]
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "snapshot": {
+            "type": "object",
+            "properties": {
+              "scene": {
+                "type": "object",
+                "properties": {
+                  "buildArea": {
+                    "type": "object",
+                    "properties": {
+                      "width": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 10,
+                        "description": "m along x, 0.1–10"
+                      },
+                      "depth": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 10,
+                        "description": "m along y, 0.1–10"
+                      },
+                      "height": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 10,
+                        "description": "m along z, 0.1–10"
+                      }
+                    },
+                    "required": [
+                      "width",
+                      "depth",
+                      "height"
+                    ]
+                  },
+                  "elements": {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            "frozen": {
+                              "type": "boolean"
+                            },
+                            "type": {
+                              "type": "string",
+                              "const": "ball"
+                            },
+                            "rampId": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            "diameter": {
+                              "type": "number",
+                              "minimum": 0.008,
+                              "maximum": 0.04,
+                              "description": "m, 0.008–0.04"
+                            },
+                            "releaseDistance": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "m along the slope from the low end"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "frozen",
+                            "type",
+                            "rampId",
+                            "diameter",
+                            "releaseDistance"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            "frozen": {
+                              "type": "boolean"
+                            },
+                            "type": {
+                              "type": "string",
+                              "const": "ramp"
+                            },
+                            "placement": {
+                              "type": "object",
+                              "properties": {
+                                "restsOn": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "ground"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                    }
+                                  ],
+                                  "description": "\"ground\" or the id of a box"
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "yaw": {
+                                  "type": "number",
+                                  "description": "rad, relative to the support"
+                                }
+                              },
+                              "required": [
+                                "restsOn",
+                                "x",
+                                "y",
+                                "yaw"
+                              ]
+                            },
+                            "length": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 1.2,
+                              "description": "m along the slope, 0.1–1.2"
+                            },
+                            "width": {
+                              "type": "number",
+                              "minimum": 0.015,
+                              "maximum": 0.1,
+                              "description": "m, 0.015–0.1"
+                            },
+                            "slope": {
+                              "type": "number",
+                              "minimum": 0.05235987755982988,
+                              "maximum": 1.0471975511965976,
+                              "description": "rad, 0.05235987755982988–1.0471975511965976"
+                            },
+                            "wallHeight": {
+                              "type": "number",
+                              "minimum": 0.003,
+                              "maximum": 0.03,
+                              "description": "m, 0.003–0.03"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "frozen",
+                            "type",
+                            "placement",
+                            "length",
+                            "width",
+                            "slope",
+                            "wallHeight"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            "frozen": {
+                              "type": "boolean"
+                            },
+                            "type": {
+                              "type": "string",
+                              "const": "box"
+                            },
+                            "placement": {
+                              "type": "object",
+                              "properties": {
+                                "restsOn": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "ground"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                    }
+                                  ],
+                                  "description": "\"ground\" or the id of a box"
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "yaw": {
+                                  "type": "number",
+                                  "description": "rad, relative to the support"
+                                }
+                              },
+                              "required": [
+                                "restsOn",
+                                "x",
+                                "y",
+                                "yaw"
+                              ]
+                            },
+                            "size": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 0.6,
+                                  "description": "m, 0.01–0.6"
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 0.6,
+                                  "description": "m, 0.01–0.6"
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": 0.01,
+                                  "maximum": 0.6,
+                                  "description": "m, 0.01–0.6"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 3,
+                              "maxItems": 3,
+                              "description": "[x, y, z] in the box's own frame, m"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "frozen",
+                            "type",
+                            "placement",
+                            "size"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            "frozen": {
+                              "type": "boolean"
+                            },
+                            "type": {
+                              "type": "string",
+                              "const": "domino"
+                            },
+                            "placement": {
+                              "type": "object",
+                              "properties": {
+                                "restsOn": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "ground"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                    }
+                                  ],
+                                  "description": "\"ground\" or the id of a box"
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "yaw": {
+                                  "type": "number",
+                                  "description": "rad, relative to the support"
+                                }
+                              },
+                              "required": [
+                                "restsOn",
+                                "x",
+                                "y",
+                                "yaw"
+                              ]
+                            },
+                            "count": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
+                            },
+                            "height": {
+                              "type": "number",
+                              "minimum": 0.03,
+                              "maximum": 0.1,
+                              "description": "m, 0.03–0.1"
+                            },
+                            "width": {
+                              "type": "number",
+                              "minimum": 0.01,
+                              "maximum": 0.05,
+                              "description": "m, 0.01–0.05"
+                            },
+                            "thickness": {
+                              "type": "number",
+                              "minimum": 0.004,
+                              "maximum": 0.015,
+                              "description": "m, 0.004–0.015"
+                            },
+                            "spacing": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "m, centre to centre"
+                            },
+                            "mass": {
+                              "type": "number",
+                              "minimum": 0.001,
+                              "maximum": 0.05,
+                              "description": "kg, each, 0.001–0.05"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "frozen",
+                            "type",
+                            "placement",
+                            "count",
+                            "height",
+                            "width",
+                            "thickness",
+                            "spacing",
+                            "mass"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            "frozen": {
+                              "type": "boolean"
+                            },
+                            "type": {
+                              "type": "string",
+                              "const": "stick"
+                            },
+                            "placement": {
+                              "type": "object",
+                              "properties": {
+                                "restsOn": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "ground"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                    }
+                                  ],
+                                  "description": "\"ground\" or the id of a box"
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "yaw": {
+                                  "type": "number",
+                                  "description": "rad, relative to the support"
+                                }
+                              },
+                              "required": [
+                                "restsOn",
+                                "x",
+                                "y",
+                                "yaw"
+                              ]
+                            },
+                            "length": {
+                              "type": "number",
+                              "minimum": 0.05,
+                              "maximum": 0.5,
+                              "description": "m, 0.05–0.5"
+                            },
+                            "thickness": {
+                              "type": "number",
+                              "minimum": 0.005,
+                              "maximum": 0.04,
+                              "description": "m, square section, 0.005–0.04"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "frozen",
+                            "type",
+                            "placement",
+                            "length",
+                            "thickness"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            "frozen": {
+                              "type": "boolean"
+                            },
+                            "type": {
+                              "type": "string",
+                              "const": "seesaw"
+                            },
+                            "placement": {
+                              "type": "object",
+                              "properties": {
+                                "restsOn": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "ground"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                    }
+                                  ],
+                                  "description": "\"ground\" or the id of a box"
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "yaw": {
+                                  "type": "number",
+                                  "description": "rad, relative to the support"
+                                }
+                              },
+                              "required": [
+                                "restsOn",
+                                "x",
+                                "y",
+                                "yaw"
+                              ]
+                            },
+                            "plankLength": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 0.6,
+                              "description": "m, 0.1–0.6"
+                            },
+                            "plankWidth": {
+                              "type": "number",
+                              "minimum": 0.01,
+                              "maximum": 0.1,
+                              "description": "m, 0.01–0.1"
+                            },
+                            "plankThickness": {
+                              "type": "number",
+                              "minimum": 0.002,
+                              "maximum": 0.02,
+                              "description": "m, 0.002–0.02"
+                            },
+                            "pivotHeight": {
+                              "type": "number",
+                              "minimum": 0.01,
+                              "maximum": 0.15,
+                              "description": "m, hinge axis above the support, 0.01–0.15"
+                            },
+                            "pivotOffset": {
+                              "type": "number",
+                              "description": "m from the plank centre, + toward end B"
+                            },
+                            "restEnd": {
+                              "type": "string",
+                              "enum": [
+                                "a_down",
+                                "b_down"
+                              ],
+                              "description": "which end touches down at rest"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "frozen",
+                            "type",
+                            "placement",
+                            "plankLength",
+                            "plankWidth",
+                            "plankThickness",
+                            "pivotHeight",
+                            "pivotOffset",
+                            "restEnd"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            "frozen": {
+                              "type": "boolean"
+                            },
+                            "type": {
+                              "type": "string",
+                              "const": "bell"
+                            },
+                            "placement": {
+                              "type": "object",
+                              "properties": {
+                                "restsOn": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "const": "ground"
+                                    },
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                    }
+                                  ],
+                                  "description": "\"ground\" or the id of a box"
+                                },
+                                "x": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "description": "m, in the support's frame"
+                                },
+                                "yaw": {
+                                  "type": "number",
+                                  "description": "rad, relative to the support"
+                                }
+                              },
+                              "required": [
+                                "restsOn",
+                                "x",
+                                "y",
+                                "yaw"
+                              ]
+                            },
+                            "diameter": {
+                              "type": "number",
+                              "minimum": 0.03,
+                              "maximum": 0.12,
+                              "description": "m, 0.03–0.12"
+                            },
+                            "height": {
+                              "type": "number",
+                              "minimum": 0.02,
+                              "maximum": 0.06,
+                              "description": "m, 0.02–0.06"
+                            },
+                            "minStrikeSpeed": {
+                              "type": "number",
+                              "minimum": 0.05,
+                              "maximum": 2,
+                              "description": "m/s approach speed that counts as a strike, 0.05–2"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "frozen",
+                            "type",
+                            "placement",
+                            "diameter",
+                            "height",
+                            "minStrikeSpeed"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "chain": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                    },
+                    "description": "element ids in the order they act: the ball's ramp first, the bell last"
+                  }
+                },
+                "required": [
+                  "buildArea",
+                  "elements",
+                  "chain"
+                ]
+              },
+              "physics": {
+                "type": "object",
+                "properties": {
+                  "ballRampFriction": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 1,
+                    "description": "friction coefficient, 0.05–1"
+                  },
+                  "ballAngularDamping": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2,
+                    "description": "1/s, 0–2"
+                  },
+                  "ballStickRestitution": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.9,
+                    "description": "bounce, 0 = dead, 1 = perfect, 0–0.9"
+                  },
+                  "dominoFriction": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 1,
+                    "description": "friction coefficient, 0.1–1"
+                  },
+                  "seesawHingeDamping": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.05,
+                    "description": "N·m·s/rad, 0–0.05"
+                  }
+                },
+                "required": [
+                  "ballRampFriction",
+                  "ballAngularDamping",
+                  "ballStickRestitution",
+                  "dominoFriction",
+                  "seesawHingeDamping"
+                ]
+              }
+            },
+            "required": [
+              "scene",
+              "physics"
+            ]
+          },
+          "trials": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bellRang": {
+                  "type": "boolean"
+                },
+                "reached": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                },
+                "observations": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "elementId": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                          },
+                          "mover": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                          },
+                          "method": {
+                            "type": "string",
+                            "enum": [
+                              "click",
+                              "video"
+                            ],
+                            "description": "clicked in the 3D view, or measured on a video frame"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "hit"
+                          },
+                          "point": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "description": "m"
+                              },
+                              {
+                                "type": "number",
+                                "description": "m"
+                              },
+                              {
+                                "type": "number",
+                                "description": "m"
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "description": "[x, y, z] in the element's frame, m"
+                          },
+                          "uncertainty": {
+                            "default": 0.005,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "description": "m, 1 sigma"
+                          }
+                        },
+                        "required": [
+                          "elementId",
+                          "mover",
+                          "method",
+                          "kind",
+                          "point"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "elementId": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                          },
+                          "mover": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                          },
+                          "method": {
+                            "type": "string",
+                            "enum": [
+                              "click",
+                              "video"
+                            ],
+                            "description": "clicked in the 3D view, or measured on a video frame"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "direction"
+                          },
+                          "which": {
+                            "type": "string",
+                            "enum": [
+                              "in",
+                              "out"
+                            ],
+                            "description": "travelling into the element, or away from it"
+                          },
+                          "angle": {
+                            "type": "number",
+                            "description": "rad in the element's frame, 0 = along the element's +x, counter-clockwise"
+                          },
+                          "uncertainty": {
+                            "default": 0.08726646259971647,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "description": "rad, 1 sigma"
+                          }
+                        },
+                        "required": [
+                          "elementId",
+                          "mover",
+                          "method",
+                          "kind",
+                          "which",
+                          "angle"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "elementId": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                          },
+                          "mover": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                          },
+                          "method": {
+                            "type": "string",
+                            "enum": [
+                              "click",
+                              "video"
+                            ],
+                            "description": "clicked in the 3D view, or measured on a video frame"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "path"
+                          },
+                          "points": {
+                            "minItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number",
+                                  "description": "m"
+                                },
+                                {
+                                  "type": "number",
+                                  "description": "m"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "description": "[x, y] points along the ground in the element's frame, in travel order"
+                          },
+                          "uncertainty": {
+                            "default": 0.01,
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "description": "m, 1 sigma"
+                          }
+                        },
+                        "required": [
+                          "elementId",
+                          "mover",
+                          "method",
+                          "kind",
+                          "points"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "dominoesFallen": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "bellRang",
+                "reached",
+                "observations"
+              ]
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "seq",
+          "snapshot",
+          "trials"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "history",
+    "runs"
+  ]
+}
